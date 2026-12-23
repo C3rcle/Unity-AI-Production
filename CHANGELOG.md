@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1] - Unreleased
+
+### Changed — disclosures only (no code changes)
+
+- README now states the execution model explicitly: manual, per-request processing triggered by the `AI Production / Process Request` menu; unattended/autonomous loops are external orchestration, not a package feature.
+- Restored a full **Known limitations** section in the README: incomplete real-Editor verification (domain-reload reconciliation and additive discard flow are covered by a simulated reload seam only), test coverage scope (in-editor EditMode suite, no PlayMode tests), Protected Asset Baseline boundaries (content-difference proof only, drift reported but never auto-restored or blocked), custom adapter lifecycle (per-domain, fails closed after reload, C#-only registration), audit boundary (request-level only, external tools and manual edits invisible) and framework-internal protection scope.
+- Installation guide now warns against keeping `com.codewhale.ai-production` and `com.c3rcle.ai-production` installed simultaneously (duplicated menu, concurrent writers to the same data paths).
+
 ## [0.4.0] - 2026-12-23
 
 ### Changed — BREAKING
