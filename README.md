@@ -77,4 +77,4 @@ Project-specific rules (protected scenes, test prefixes, work/log locations) flo
 
 ## License
 
-[MIT](LICENSE) © Codewhale
+[MIT](LICENSE) © C3rcle
