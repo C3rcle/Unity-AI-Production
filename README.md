@@ -124,4 +124,4 @@ PolicyRegistry.RegisterAdapter(() => new MyAdapter(), "my-editor-tool");
 
 ## License
 
-[MIT](LICENSE) © C3rcle
+[MIT](LICENSE) © C3rcle — see also [NOTICE](NOTICE) for the compatibility notice.

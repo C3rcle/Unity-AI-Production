@@ -17,6 +17,7 @@ All notable changes to this package are documented in this file. The format is b
 
 ### Changed
 
+- Compatibility notice moved from `LICENSE` to a standalone `NOTICE` file so GitHub license detection reports MIT; the notice text itself is unchanged.
 - Documentation now states the security boundary (framework-internal protection only, not OS-level; external MCP/manual edits outside framework control), the request-level audit scope, the manual menu trigger precondition, and agent-agnostic compatibility.
 - `ProjectProfile` validation rejects unsupported `schemaVersion`, invalid asset paths, over-broad `testAssetRoot`, and cleanup scope overlapping protected paths.
 - `ai.log.append` audit `args` now includes the request `text`.
