@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file. The format is b
 
 ### Added
 
+- Compatibility notice: the framework is explicitly adapted for the CodeWhale agent workflow; other agents are not guaranteed to be supported (see LICENSE and README).
 - Open-source release preparation: LICENSE (MIT), README, changelog, and EditMode tests covering the core safety invariants.
 
 ### Changed

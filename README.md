@@ -12,6 +12,13 @@ Most AI-to-Unity bridges (MCP servers and similar tools) optimize for *capabilit
 - ✅ **Full audit trail** — every operation is logged (append-only JSONL) with request id, arguments, result code, duration and before/after editor state snapshots.
 - ✅ **Zero runtime footprint** — Editor-only assembly (`Codewhale.AIProduction.Editor`); nothing ships in builds.
 
+## Compatibility & support scope
+
+This framework is **explicitly developed and adapted for the CodeWhale agent workflow**.
+
+- ✅ **CodeWhale agent** — first-class target: the file protocol, safety policies and EditMode test suite are designed and validated against it.
+- ⚠️ **Other agents** — adaptation is **not guaranteed**. They may integrate through the documented file protocol (`ai_request.json` / menu triggers), but behavior, safety coverage and support are not assured. See the compatibility notice in [LICENSE](LICENSE).
+
 ## How it works
 
 The AI agent (or any orchestrator) writes a JSON request file, then triggers the menu command once:

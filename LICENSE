@@ -19,3 +19,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------
+
+Compatibility notice
+
+This software is explicitly developed and adapted for the CodeWhale agent
+workflow. Compatibility with other agents or automation tooling is not
+guaranteed; any such use is undertaken at the user's own risk and without
+support. The MIT license terms above remain unchanged and are not restricted
+by this notice.
+
