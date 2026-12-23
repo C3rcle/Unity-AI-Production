@@ -2,7 +2,7 @@
 
 All notable changes to this package are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.1] - Unreleased
+## [0.4.1] - 2026-12-23
 
 ### Changed — disclosures only (no code changes)
 
