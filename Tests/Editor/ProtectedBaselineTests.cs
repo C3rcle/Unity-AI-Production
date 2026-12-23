@@ -2,7 +2,7 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 
-namespace Codewhale.AIProduction.Tests
+namespace C3rcle.AIProduction.Tests
 {
     /// <summary>
     /// Phase 4 regression tests for protected-asset baseline verification and

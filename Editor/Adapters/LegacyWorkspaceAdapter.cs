@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Read-only view of the pre-migration workspace layout

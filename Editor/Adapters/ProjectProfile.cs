@@ -1,6 +1,6 @@
 using System;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Per-project configuration. Serialized to/from JSON; owned by the project,

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Single place for JSON parsing so the serializer can be swapped later

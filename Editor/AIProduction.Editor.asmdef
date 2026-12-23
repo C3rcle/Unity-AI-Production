@@ -1,6 +1,6 @@
 {
-    "name": "Codewhale.AIProduction.Editor",
-    "rootNamespace": "Codewhale.AIProduction",
+    "name": "C3rcle.AIProduction.Editor",
+    "rootNamespace": "C3rcle.AIProduction",
     "references": [],
     "includePlatforms": [
         "Editor"

@@ -20,7 +20,7 @@ This package is a **safety execution layer inside an AI agent toolchain**. It is
 - **Verified writes** — Build Settings append verifies every original entry is preserved and restores the original list on mismatch.
 - **Audit trail** — append-only JSONL operation audit. Mutating operations write a durably flushed `BEGIN` record (fail-closed: execution is refused with `AUDIT_UNAVAILABLE` if it cannot be persisted) and an `END` record with the real result; `END` failure is reported as `auditWarning` without falsifying the result. Read-only operations are best-effort with `auditWarning`. Reload-prone operations persist a pending-state file and are reconciled as `INTERRUPTED` (result `UNKNOWN`) after a domain reload or editor restart; recovery never re-runs operations. The audit log is a request-level operation audit, not a complete history of project file changes.
 - **Diagnostics and baseline** — read-only `ai.selfcheck` (requires valid profile, normal audit) and `AI Production / Self Check` menu (console-only when profile is invalid), plus read-only verification of protected-scene content against a project-owned baseline (`ai.protectedBaseline.verify`, `BASELINE_MISSING` when absent). Baseline updates require an explicit menu action with human confirmation.
-- **Zero runtime footprint** — Editor-only assembly (`Codewhale.AIProduction.Editor`); nothing ships in builds.
+- **Zero runtime footprint** — Editor-only assembly (`C3rcle.AIProduction.Editor`); nothing ships in builds.
 
 ## Compatibility & support scope
 

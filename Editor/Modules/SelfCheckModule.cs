@@ -4,7 +4,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Read-only self diagnostics.

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Operation classification for the audit policy: mutating operations require a

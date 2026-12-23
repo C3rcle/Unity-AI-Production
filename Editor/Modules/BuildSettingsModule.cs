@@ -5,7 +5,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     public static class BuildSettingsModule
     {

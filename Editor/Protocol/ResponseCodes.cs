@@ -1,4 +1,4 @@
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     public static class ResponseCodes
     {

@@ -4,7 +4,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Compilation;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Captures compiler errors via assemblyCompilationFinished. SessionState keys

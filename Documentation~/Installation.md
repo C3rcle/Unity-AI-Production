@@ -13,7 +13,9 @@ Editor-only Unity package providing safety-first execution infrastructure for AI
 
 ## Installation
 
-1. Copy `com.codewhale.ai-production` into `<Project>/Packages/` (embedded) or add via a `file:` / git reference in `manifest.json`.
+1. Copy `com.c3rcle.ai-production` into `<Project>/Packages/` (embedded) or add via a `file:` / git reference in `manifest.json`.
+
+> **Upgrading from 0.3.x and earlier (`com.codewhale.ai-production`)?** This is a **breaking rename** — the package ID, root namespace and assembly names changed to `com.c3rcle.ai-production` / `C3rcle.AIProduction`. Unity Package Manager treats it as a different package: delete the old `Packages/com.codewhale.ai-production` folder first (UPM will not migrate it), re-add the new package, then replace all `using Codewhale.AIProduction;` with `using C3rcle.AIProduction;` in your own code, and refresh. Project data paths (`ProjectSettings/AIProduction/`, `.ai-work/`, `.ai-logs/`) and the `AI Production/*` menu names are unchanged and survive the upgrade.
 2. Create `<Project>/ProjectSettings/AIProduction/ProjectProfile.json` (see `Documentation~/Configuration.md`).
 3. Trigger `Assets/Refresh` in Unity.
 

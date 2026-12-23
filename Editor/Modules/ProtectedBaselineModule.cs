@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     [Serializable]
     public class ProtectedAssetBaseline

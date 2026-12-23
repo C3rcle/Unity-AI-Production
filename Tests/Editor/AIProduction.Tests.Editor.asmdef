@@ -1,10 +1,10 @@
 {
-    "name": "Codewhale.AIProduction.Tests.Editor",
-    "rootNamespace": "Codewhale.AIProduction.Tests",
+    "name": "C3rcle.AIProduction.Tests.Editor",
+    "rootNamespace": "C3rcle.AIProduction.Tests",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Codewhale.AIProduction.Editor"
+        "C3rcle.AIProduction.Editor"
     ],
     "includePlatforms": [
         "Editor"

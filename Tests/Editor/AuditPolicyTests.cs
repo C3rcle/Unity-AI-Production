@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 
-namespace Codewhale.AIProduction.Tests
+namespace C3rcle.AIProduction.Tests
 {
     /// <summary>
     /// Phase 2 regression tests: mutating classification, two-phase BEGIN/END

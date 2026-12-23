@@ -1,4 +1,4 @@
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Project integration seam. All project-specific rules (protected scenes,

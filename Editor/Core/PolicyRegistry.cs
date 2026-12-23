@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     public enum PolicyAdapterStatus
     {

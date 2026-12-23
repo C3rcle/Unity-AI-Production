@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>JSON escaping and small JSON string builders shared by modules.</summary>
     public static class JsonText

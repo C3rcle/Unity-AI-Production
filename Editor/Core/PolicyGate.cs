@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Unified policy gate used before dispatch. Enforces fail-closed behavior for

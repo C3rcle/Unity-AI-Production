@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     public static class SceneModule
     {

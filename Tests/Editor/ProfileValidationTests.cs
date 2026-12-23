@@ -2,7 +2,7 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 
-namespace Codewhale.AIProduction.Tests
+namespace C3rcle.AIProduction.Tests
 {
     /// <summary>
     /// Phase 1 regression tests: structured profile validation errors and

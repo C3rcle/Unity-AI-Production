@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace Codewhale.AIProduction.Tests
+namespace C3rcle.AIProduction.Tests
 {
     /// <summary>
     /// EditMode tests for the framework's safety invariants: JSON escaping,

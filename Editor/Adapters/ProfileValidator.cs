@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Shared, side-effect-free validation rules for a ProjectProfile. Used by the

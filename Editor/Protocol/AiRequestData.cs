@@ -1,6 +1,6 @@
 using System;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Wire-format request DTO. Field names are part of the stable

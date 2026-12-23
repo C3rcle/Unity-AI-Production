@@ -1,6 +1,6 @@
 # Development
 
-- Namespace: `Codewhale.AIProduction` (assembly `Codewhale.AIProduction.Editor`, Editor-only).
+- Namespace: `C3rcle.AIProduction` (assembly `C3rcle.AIProduction.Editor`, Editor-only).
 - `IProjectAdapter` is the only seam for project-specific behaviour; modules must not hardcode scene paths, prefixes or directories.
 - Trusted host code may register a custom `IProjectAdapter` via `PolicyRegistry.RegisterAdapter(factory, source)`; `PolicyRegistry.ClearAdapter()` restores the default `JsonProjectProfileAdapter`. All default entry points (menu, request dispatch, Self Check, audit recovery) resolve through `ProjectPaths.Default` → `PolicyRegistry.ResolveAdapter()`.
 - Registration is never accepted from request JSON, assets, MCP parameters or menu input. Duplicate registration overrides the previous adapter with a Unity Console warning. Registration is denied while a request is executing (`ADAPTER_SWITCH_DENIED`).

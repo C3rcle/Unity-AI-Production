@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-23
+
+### Changed — BREAKING
+
+- **Brand prefix migration: `Codewhale` → `C3rcle`.** Package ID `com.codewhale.ai-production` → `com.c3rcle.ai-production`; root namespace and assembly names `Codewhale.AIProduction(.Tests.Editor)` → `C3rcle.AIProduction(.Tests.Editor)`; display name is now "Unity AI Production Framework"; author is C3rcle. Functionality, protocol, operation names, response codes and log format are unchanged (schemaVersion 1 intact).
+- **Upgrade steps (existing installs will not migrate automatically):** delete the old `Packages/com.codewhale.ai-production` folder → re-add the package under its new ID (embedded copy or git reference) → replace `using Codewhale.AIProduction;` with `using C3rcle.AIProduction;` in host code → `Assets > Refresh`. Project data paths (`ProjectSettings/AIProduction/`, `.ai-work/`, `.ai-logs/`) and menu names are unchanged.
+- `CodeWhale` remains referenced only as the agent ecosystem / reference workflow the protocol and tests were developed against.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

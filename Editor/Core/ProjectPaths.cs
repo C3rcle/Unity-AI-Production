@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Codewhale.AIProduction
+namespace C3rcle.AIProduction
 {
     /// <summary>
     /// Static entry point helpers; resolves an adapter through PolicyRegistry so

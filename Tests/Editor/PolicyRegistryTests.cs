@@ -6,7 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Codewhale.AIProduction.Tests
+namespace C3rcle.AIProduction.Tests
 {
     /// <summary>
     /// Policy adapter registry tests: default behavior, trusted-host registration,
