@@ -44,6 +44,10 @@ namespace Codewhale.AIProduction
         public static string Append(IProjectAdapter adapter, AiRequestData req)
         {
             string path = PathGuard.NormalizeAssetPath(adapter, req.path, ".unity");
+            if (adapter.IsProtectedScene(path))
+                throw new AiOpException(ResponseCodes.PROTECTED_PATH,
+                    "Refusing to append protected scene to Build Settings: " + path,
+                    "{\"path\":" + AiProductionCore.Q(path) + "}");
             if (!File.Exists(PathGuard.ToFullPath(adapter, path)) &&
                 AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
                 throw new AiOpException(ResponseCodes.NOT_FOUND, "Scene asset does not exist: " + path);

@@ -87,11 +87,25 @@ namespace Codewhale.AIProduction
             return list;
         }
 
+        private static void VerifyDiscarded(List<string> discarded)
+        {
+            foreach (string path in discarded)
+            {
+                var s = SceneManager.GetSceneByPath(path);
+                if (s.IsValid() && s.isLoaded && s.isDirty)
+                    throw new AiOpException(ResponseCodes.DISCARD_FAILED,
+                        "Dirty scene was not discarded as requested: " + path,
+                        "{\"path\":" + AiProductionCore.Q(path) + "}");
+            }
+        }
+
         /// <summary>
         /// abort: refuse; save: save dirty non-protected scenes; discard: allowed only
-        /// for paths matched by the profile's allowedDiscardPrefixes.
+        /// for paths matched by the profile's allowedDiscardPrefixes. In additive mode
+        /// dirty scenes are explicitly closed and verified; in single mode the follow-up
+        /// single open/new replaces them.
         /// </summary>
-        private static List<string> ApplyDirtyPolicy(IProjectAdapter adapter, string policyRaw)
+        private static List<string> ApplyDirtyPolicy(IProjectAdapter adapter, string policyRaw, bool additive)
         {
             string policy = string.IsNullOrEmpty(policyRaw) ? "abort" : policyRaw.Trim().ToLowerInvariant();
             var dirty = GetDirtyLoadedScenes();
@@ -123,7 +137,25 @@ namespace Codewhale.AIProduction
                     if (!adapter.IsAllowedDiscardScene(s.path))
                         throw new AiOpException(ResponseCodes.DISCARD_NOT_ALLOWED,
                             "Discard is only allowed for configured test scenes; refusing: " + s.path);
-                    discarded.Add(s.path);
+                }
+                if (additive)
+                {
+                    if (dirty.Count >= SceneManager.sceneCount)
+                        throw new AiOpException(ResponseCodes.DISCARD_FAILED,
+                            "Cannot explicitly discard every loaded scene in additive mode; at least one scene must remain loaded.");
+                    foreach (var s in dirty)
+                    {
+                        bool closed = EditorSceneManager.CloseScene(s, true);
+                        if (!closed)
+                            throw new AiOpException(ResponseCodes.DISCARD_FAILED,
+                                "Failed to close dirty scene during discard: " + s.path,
+                                "{\"path\":" + AiProductionCore.Q(s.path) + "}");
+                        discarded.Add(s.path);
+                    }
+                }
+                else
+                {
+                    foreach (var s in dirty) discarded.Add(s.path);
                 }
                 return discarded;
             }
@@ -152,11 +184,13 @@ namespace Codewhale.AIProduction
                     "Parent folder does not exist in AssetDatabase: " + parent);
 
             bool additive = req.additive;
-            var discarded = ApplyDirtyPolicy(adapter, req.dirtyPolicy);
+            var discarded = ApplyDirtyPolicy(adapter, req.dirtyPolicy, additive);
 
             var scene = EditorSceneManager.NewScene(
                 req.empty ? NewSceneSetup.EmptyScene : NewSceneSetup.DefaultGameObjects,
                 additive ? NewSceneMode.Additive : NewSceneMode.Single);
+
+            VerifyDiscarded(discarded);
 
             bool saved = EditorSceneManager.SaveScene(scene, path);
             bool fileExists = File.Exists(PathGuard.ToFullPath(adapter, path));
@@ -249,9 +283,10 @@ namespace Codewhale.AIProduction
                 throw new AiOpException(ResponseCodes.NOT_FOUND, "Scene does not exist: " + path);
 
             bool additive = req.additive;
-            var discarded = ApplyDirtyPolicy(adapter, req.dirtyPolicy);
+            var discarded = ApplyDirtyPolicy(adapter, req.dirtyPolicy, additive);
 
             var scene = EditorSceneManager.OpenScene(path, additive ? OpenSceneMode.Additive : OpenSceneMode.Single);
+            VerifyDiscarded(discarded);
             var sb = new StringBuilder();
             sb.Append("{\"path\":").Append(AiProductionCore.Q(scene.path));
             sb.Append(",\"name\":").Append(AiProductionCore.Q(scene.name));

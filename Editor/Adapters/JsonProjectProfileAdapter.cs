@@ -64,23 +64,25 @@ namespace Codewhale.AIProduction
                 ProjectProfile p = JsonUtility.FromJson<ProjectProfile>(json);
                 if (p == null)
                 {
-                    result.ok = false;
-                    result.code = ResponseCodes.PROFILE_INVALID;
-                    result.message = "ProjectProfile could not be parsed: " + ProfileFullPath;
-                    _cached = result;
-                    _loaded = true;
-                    return result;
+                    return FailValidation(result, new List<ProfileValidationError> {
+                        ProfileValidator.Err("$", "ProjectProfile could not be parsed", "Fix the JSON syntax and ensure the root object is valid.")
+                    });
                 }
 
-                if (string.IsNullOrEmpty(p.projectId))
-                {
-                    result.ok = false;
-                    result.code = ResponseCodes.PROFILE_INVALID;
-                    result.message = "ProjectProfile.projectId is required: " + ProfileFullPath;
-                    _cached = result;
-                    _loaded = true;
-                    return result;
-                }
+                var errors = new List<ProfileValidationError>();
+                ProfileValidator.Validate(p, errors);
+                if (errors.Count > 0)
+                    return FailValidation(result, errors);
+
+                // Normalize validated fields (validation itself never mutates).
+                p.schemaVersion = 1;
+                p.protectedScenes = NormalizeArray(p.protectedScenes);
+                p.cleanupFallbackScenes = NormalizeArray(p.cleanupFallbackScenes);
+                p.allowedDiscardPrefixes = NormalizeArray(p.allowedDiscardPrefixes);
+                p.allowedBuildSettingsRemovePrefixes = NormalizeArray(p.allowedBuildSettingsRemovePrefixes);
+                p.testScenePrefix = ProfileValidator.NormalizePath(p.testScenePrefix);
+                p.testAssetRoot = ProfileValidator.NormalizePath(p.testAssetRoot);
+                p.probeScriptPath = ProfileValidator.NormalizePath(p.probeScriptPath);
 
                 // Resolve relative directories against the project root.
                 if (p.workDir == null) p.workDir = "";
@@ -112,13 +114,39 @@ namespace Codewhale.AIProduction
             }
             catch (Exception e)
             {
-                result.ok = false;
-                result.code = ResponseCodes.PROFILE_INVALID;
-                result.message = "ProjectProfile load failed: " + e.Message;
-                _cached = result;
-                _loaded = true;
-                return result;
+                var errors = new List<ProfileValidationError> {
+                    ProfileValidator.Err("$", "ProjectProfile load/parse failed: " + e.Message,
+                        "Fix the JSON syntax and ensure the root object is valid.")
+                };
+                return FailValidation(result, errors);
             }
+        }
+
+        private static string[] NormalizeArray(string[] values)
+        {
+            if (values == null) return new string[0];
+            var list = new List<string>();
+            for (int i = 0; i < values.Length; i++)
+            {
+                string p = ProfileValidator.NormalizePath(values[i]);
+                if (!string.IsNullOrEmpty(p)) list.Add(p);
+            }
+            return list.ToArray();
+        }
+
+        private ProfileLoadResult FailValidation(ProfileLoadResult result, List<ProfileValidationError> errors)
+        {
+            result.ok = false;
+            result.code = ResponseCodes.PROFILE_INVALID;
+            result.errors = errors.ToArray();
+            result.errorsJson = ProfileValidator.ErrorsToJson(errors);
+            var first = errors.Count > 0 ? errors[0] : null;
+            result.message = first == null
+                ? "ProjectProfile invalid: " + result.profilePath
+                : "ProjectProfile invalid at '" + first.field + "': " + first.reason + " (" + first.suggestion + ")";
+            _cached = result;
+            _loaded = true;
+            return result;
         }
 
         private ProjectProfile SafeProfile()
@@ -213,8 +241,7 @@ namespace Codewhale.AIProduction
         {
             var r = LoadProfile();
             if (!r.ok)
-                throw new AiOpException(r.code, r.message,
-                    "{\"profilePath\":" + AiProductionCore.Q(r.profilePath ?? "") + "}");
+                throw new AiOpException(r.code, r.message, AiProductionCore.ProfileFailureData(r));
             return r.profile;
         }
     }

@@ -2,11 +2,43 @@
 
 All notable changes to this package are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Trusted host adapter registration: `PolicyRegistry.RegisterAdapter(factory, source)` and `ClearAdapter()`; default remains `JsonProjectProfileAdapter` at `ProjectSettings/AIProduction/ProjectProfile.json`. All default entry points (menu, request dispatch, Self Check, audit recovery) resolve through the same registry.
+- Unified `PolicyGate` fail-closed validation shared by all adapters; `ADAPTER_UNAVAILABLE`, `ADAPTER_INVALID`, `ADAPTER_SWITCH_DENIED` response codes; structured profile validation errors (`field`, `reason`, `suggestion`).
+- Two-phase operation audit: durable `BEGIN` before mutating operations (fail-closed `AUDIT_UNAVAILABLE` when persistence fails), `END` with the real result, `auditWarning` when `END` persistence fails; read-only operations remain best-effort with `auditWarning`.
+- Domain-reload / editor-restart reconciliation for reload-prone operations (`pending_operation.json`); unresolved operations are marked `INTERRUPTED` / `UNKNOWN` without re-running them.
+- `ai.selfcheck` read-only operation and `AI Production / Self Check` menu (console-only when profile is invalid).
+- `ai.protectedBaseline.verify` read-only verification against project-owned `ProjectSettings/AIProduction/ProtectedAssetBaseline.json`; explicit confirmed baseline update menu and change record.
+- Build Settings append refuses protected scenes (`PROTECTED_PATH`); runtime cleanup scope guard and final-target protected checks; `DISCARD_FAILED` code.
+- Policy adapter status, type and source reported by `ai.selfcheck` and `status.summary`.
+
+### Changed
+
+- Documentation now states the security boundary (framework-internal protection only, not OS-level; external MCP/manual edits outside framework control), the request-level audit scope, the manual menu trigger precondition, and agent-agnostic compatibility.
+- `ProjectProfile` validation rejects unsupported `schemaVersion`, invalid asset paths, over-broad `testAssetRoot`, and cleanup scope overlapping protected paths.
+- `ai.log.append` audit `args` now includes the request `text`.
+- Additive `dirtyPolicy=discard` explicitly closes and verifies dirty scenes before reporting `discarded`.
+
+### Fixed
+
+- `ai.log.append` request `text` was not persisted in the operation audit log.
+- Additive `dirtyPolicy=discard` could report `discarded` without actually discarding dirty scenes.
+
+### Known limitations
+
+- Real Unity Domain Reload recovery has not been manually verified end-to-end; it is covered by state-machine EditMode tests only.
+- Real additive/discard scene flow has not been manually verified in a live Unity scene; logic is covered by EditMode tests.
+- Operation audit covers only framework-dispatched requests; external MCP tools, editor scripts, file-system tools and manual edits are not captured. Baseline hashes prove content difference only, not who changed a file.
+- Custom adapters are not persisted across a full editor restart; after a domain reload the host must re-register or the framework fails closed until it does. One adapter per editor domain; registration is C# host code only.
+
 ## [0.2.0] - 2026-12
 
 ### Added
 
-- Compatibility notice: the framework is explicitly adapted for the CodeWhale agent workflow; other agents are not guaranteed to be supported (see LICENSE and README).
+- Compatibility notice: updated to state the framework is agent-agnostic and integrates through the documented file protocol / menu trigger (CodeWhale is the reference workflow).
 - Open-source release preparation: LICENSE (MIT), README, changelog, and EditMode tests covering the core safety invariants.
 
 ### Changed

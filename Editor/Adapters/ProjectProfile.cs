@@ -32,5 +32,15 @@ namespace Codewhale.AIProduction
         public string message;
         public ProjectProfile profile;
         public string profilePath;
+        public ProfileValidationError[] errors = new ProfileValidationError[0];
+        public string errorsJson;
+    }
+
+    [Serializable]
+    public class ProfileValidationError
+    {
+        public string field;
+        public string reason;
+        public string suggestion;
     }
 }

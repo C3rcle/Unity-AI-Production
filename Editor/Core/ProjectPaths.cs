@@ -3,12 +3,16 @@ using System.IO;
 
 namespace Codewhale.AIProduction
 {
-    /// <summary>Static entry point helpers; resolves an adapter once per call.</summary>
+    /// <summary>
+    /// Static entry point helpers; resolves an adapter through PolicyRegistry so
+    /// every default entry point (menu, request dispatch, self check, recovery)
+    /// observes the same trusted-host registration or the default JSON adapter.
+    /// </summary>
     public static class ProjectPaths
     {
         public static IProjectAdapter Default
         {
-            get { return new JsonProjectProfileAdapter(); }
+            get { return PolicyRegistry.ResolveAdapter(); }
         }
     }
 

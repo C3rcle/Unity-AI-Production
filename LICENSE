@@ -24,9 +24,11 @@ SOFTWARE.
 
 Compatibility notice
 
-This software is explicitly developed and adapted for the CodeWhale agent
-workflow. Compatibility with other agents or automation tooling is not
-guaranteed; any such use is undertaken at the user's own risk and without
-support. The MIT license terms above remain unchanged and are not restricted
-by this notice.
+This software is agent-agnostic. Any agent or automation tooling may
+integrate through the documented file protocol and Unity menu trigger,
+subject to the same MIT terms and safety contract. CodeWhale is the
+reference workflow the protocol and tests were developed against; other
+agents are not a supported configuration boundary, they use the same
+protocol. The MIT license terms above remain unchanged and are not
+restricted by this notice.
 

@@ -1,36 +1,49 @@
 # Codewhale AI Production Framework
 
-Editor-only Unity package providing **safety-first AI-driven scene production infrastructure**.
+Editor-only Unity package providing safety-first execution infrastructure for AI-driven scene production.
 
-Most AI-to-Unity bridges (MCP servers and similar tools) optimize for *capability*: they expose as many editor entry points as possible to the agent. This package optimizes for the opposite problem: once an AI agent can modify your project, **what stops it from overwriting your real scenes?** The answer here is a fail-closed permission layer with auditable operations — designed so an unattended agent can run long production sessions without ever touching assets the project owner marked off-limits.
+## Positioning and security boundary
 
-- ✅ **Fail-closed by default** — every operation requires a valid, project-owned `ProjectProfile.json`. Missing or invalid profile → `PROFILE_MISSING` / `PROFILE_INVALID`, nothing runs.
-- ✅ **Protected scenes** — listed scenes can never be saved, overwritten or deleted by the framework.
-- ✅ **Exclusive creation** — scene/material creation refuses to overwrite anything that already exists.
-- ✅ **Whitelisted destructive policies** — `dirtyPolicy=discard`, Build Settings removal and test cleanup are only permitted for configured test prefixes.
-- ✅ **Verified writes** — Build Settings append verifies every original entry is preserved and restores the original list on mismatch.
-- ✅ **Full audit trail** — every operation is logged (append-only JSONL) with request id, arguments, result code, duration and before/after editor state snapshots.
-- ✅ **Zero runtime footprint** — Editor-only assembly (`Codewhale.AIProduction.Editor`); nothing ships in builds.
+This package is a **safety execution layer inside an AI agent toolchain**. It is not an MCP server, transport, or replacement for a Unity MCP server.
+
+- It governs only operations dispatched through its own request protocol (`ai_request.json` -> `AI Production / Process Request` -> `ai_response.json`).
+- It does not intercept, monitor, or block external MCP tools, other editor scripts, file-system tools, version control, or manual edits in the Unity Editor.
+- Protected scenes and protected paths are enforced only inside framework execution paths. This is not OS-level or file-system-level enforcement.
+- The audit log is a request-level operation audit. It is not a complete history of project file changes and cannot prove who changed a file.
+
+## Features
+
+- **Fail-closed by default** — every operation requires a valid, project-owned `ProjectProfile.json`. Missing or invalid profile -> `PROFILE_MISSING` / `PROFILE_INVALID`, nothing runs.
+- **Protected scenes** — listed scenes cannot be saved, overwritten or deleted by the framework. Protected-scene priority overrides test-cleanup and test-prefix rules. External tools and manual edits are outside this guarantee.
+- **Exclusive creation** — scene/material creation refuses to overwrite anything that already exists.
+- **Whitelisted destructive policies** — `dirtyPolicy=discard`, Build Settings removal and test cleanup are only permitted for configured test prefixes and validated cleanup roots. Protected paths take precedence and are re-checked when resolving final cleanup targets.
+- **Verified writes** — Build Settings append verifies every original entry is preserved and restores the original list on mismatch.
+- **Audit trail** — append-only JSONL operation audit. Mutating operations write a durably flushed `BEGIN` record (fail-closed: execution is refused with `AUDIT_UNAVAILABLE` if it cannot be persisted) and an `END` record with the real result; `END` failure is reported as `auditWarning` without falsifying the result. Read-only operations are best-effort with `auditWarning`. Reload-prone operations persist a pending-state file and are reconciled as `INTERRUPTED` (result `UNKNOWN`) after a domain reload or editor restart; recovery never re-runs operations. The audit log is a request-level operation audit, not a complete history of project file changes.
+- **Diagnostics and baseline** — read-only `ai.selfcheck` (requires valid profile, normal audit) and `AI Production / Self Check` menu (console-only when profile is invalid), plus read-only verification of protected-scene content against a project-owned baseline (`ai.protectedBaseline.verify`, `BASELINE_MISSING` when absent). Baseline updates require an explicit menu action with human confirmation.
+- **Zero runtime footprint** — Editor-only assembly (`Codewhale.AIProduction.Editor`); nothing ships in builds.
 
 ## Compatibility & support scope
 
-This framework is **explicitly developed and adapted for the CodeWhale agent workflow**.
+This framework is **agent-agnostic**. It integrates through the documented file protocol (`ai_request.json` / `ai_response.json`) and the Unity menu trigger, so any agent, script, or human can drive it — the framework does not depend on a specific agent runtime. CodeWhale is the reference workflow the protocol and EditMode tests were developed against.
 
-- ✅ **CodeWhale agent** — first-class target: the file protocol, safety policies and EditMode test suite are designed and validated against it.
-- ⚠️ **Other agents** — adaptation is **not guaranteed**. They may integrate through the documented file protocol (`ai_request.json` / menu triggers), but behavior, safety coverage and support are not assured. See the compatibility notice in [LICENSE](LICENSE).
+## Triggering
+
+The current version is triggered by the Unity menu item `AI Production / Process Request` (or an external orchestrator that invokes that menu item). There is no file watcher, background service, or automatic request queue.
+
+Unattended operation is therefore an external orchestration concern, not a feature of this package: the framework does not poll for requests and does not run by itself. The manual trigger is the required precondition for every request.
 
 ## How it works
 
 The AI agent (or any orchestrator) writes a JSON request file, then triggers the menu command once:
 
 ```
-<Project>/.ai-work/ai_request.json      → {"op":"ai.scene.createExclusive","path":"Assets/Scenes/AI_Test_Level01.unity","requestId":"r-42"}
+<Project>/.ai-work/ai_request.json      -> {"op":"ai.scene.createExclusive","path":"Assets/Scenes/AI_Test_Level01.unity","requestId":"r-42"}
 Unity menu: AI Production / Process Request
-<Project>/.ai-work/ai_response.json     → {"ok":true,"op":"...","code":"OK","data":{...}}
-<Project>/.ai-logs/operations.jsonl     → append-only audit log
+<Project>/.ai-work/ai_response.json     -> {"ok":true,"op":"...","code":"OK","data":{...}}
+<Project>/.ai-logs/operations.jsonl     -> append-only operation audit log
 ```
 
-No sockets, no background processes — the transport is the filesystem, which makes the protocol trivially scriptable and deterministic.
+The transport is the filesystem, which makes the protocol scriptable and deterministic. The framework does not watch the filesystem; a request is executed only when the menu item is invoked.
 
 ## Operations
 
@@ -42,6 +55,16 @@ No sockets, no background processes — the transport is the filesystem, which m
 | Diagnostics | `ai.compile.status` |
 | Cleanup | `ai.test.cleanup` |
 | Notes | `ai.log.append` |
+| Diagnostics and baseline | `ai.selfcheck` (read-only; requires valid profile; covered by the normal audit) · `ai.protectedBaseline.verify` (read-only; `BASELINE_MISSING` when no baseline exists) |
+
+`ai.status.summary` is output by the `AI Production / Status Summary` menu item. It is a read-only status/diagnostic query, is not a request-dispatch operation, and is not recorded in the operation audit log.
+
+## Diagnostics and baseline
+
+- **Self Check** has two entry points:
+  - `ai.selfcheck`: a normal read-only operation that requires a valid profile and is covered by the normal operation audit.
+  - `AI Production / Self Check` menu: read-only diagnostics that also run when the profile is missing or invalid. In that case it writes only to the Unity Console; it does not write the response file or the operation audit log, and does not guess log or response paths.
+- **Protected Asset Baseline**: baseline file `ProjectSettings/AIProduction/ProtectedAssetBaseline.json`, owned by the Unity project and suitable for version control. Phase 1 covers `protectedScenes` only. `ai.protectedBaseline.verify` is read-only and reports missing, modified and added files. Updates require the explicit baseline-update menu action and human confirmation, and leave a reviewable change record. A hash proof demonstrates content difference only, not who changed a file. Drift is reported only; the framework never auto-restores files or blocks external modifications.
 
 ## Quick start
 
@@ -70,10 +93,27 @@ Documentation~/     installation, configuration, protocol and development docs
 
 Project-specific rules (protected scenes, test prefixes, work/log locations) flow exclusively through the `IProjectAdapter` seam and its `ProjectProfile.json` — the framework itself contains no project identifiers and never writes the profile.
 
+## Trusted host adapter registration
+
+By default the policy adapter is the project-owned `ProjectSettings/AIProduction/ProjectProfile.json` loaded by `JsonProjectProfileAdapter`. Trusted compiled host code can register another `IProjectAdapter`:
+
+```csharp
+PolicyRegistry.RegisterAdapter(() => new MyAdapter(), "my-editor-tool");
+// PolicyRegistry.ClearAdapter(); restores the default JSON adapter
+```
+
+- Registration is C# host code only; request JSON, assets, MCP parameters and menu input cannot register or switch an adapter.
+- All default entry points (menu, request dispatch, Self Check, audit recovery) resolve the same adapter through `ProjectPaths.Default` → `PolicyRegistry.ResolveAdapter()`.
+- Register during editor startup (`[InitializeOnLoad]`) before requests run. Duplicate registration overrides the previous adapter with a Console warning; switching during execution is denied (`ADAPTER_SWITCH_DENIED`).
+- Domain reload: registered instances are lost, `SessionState` keeps the registration marker, and the framework fails closed (`ADAPTER_UNAVAILABLE` / `CustomLostAfterReload`) until the host re-registers. A full Editor restart clears the marker and returns to the default JSON adapter; custom adapter identities are not persisted.
+- Invalid initialization, invalid profiles, or an adapter whose reported fields disagree with its profile fail closed with `ADAPTER_UNAVAILABLE` / `ADAPTER_INVALID`; the framework never silently falls back to a looser policy.
+- `ai.selfcheck` and `AI Production / Self Check` report the current adapter status, type and source.
+
 ## Compatibility
 
 - Unity 2022.3 or newer (Built-in, URP and HDRP all work; the framework is pipeline-agnostic).
-- Wire-format field names, operation names, response shape and log fields are a stable compatibility contract (schemaVersion 1).
+- Wire-format field names, operation names, response shape and log fields are a stable compatibility contract (schemaVersion 1). New fields are additive and optional.
+- The operation audit log is not a complete project file-change history and does not cover external tools or manual editor changes.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 # Codewhale AI Production Framework
 
-Editor-only Unity package providing safety-first AI scene production infrastructure.
+Editor-only Unity package providing safety-first execution infrastructure for AI scene production.
 
 ## Layout
 
@@ -17,10 +17,21 @@ Editor-only Unity package providing safety-first AI scene production infrastruct
 2. Create `<Project>/ProjectSettings/AIProduction/ProjectProfile.json` (see `Documentation~/Configuration.md`).
 3. Trigger `Assets/Refresh` in Unity.
 
+## Triggering
+
+Requests are executed only when the menu item `AI Production / Process Request` is invoked, directly or by an external orchestrator. There is no file watcher, background service or automatic request queue.
+
 ## Safety model
 
-- Every operation requires a valid `ProjectProfile.json`. Missing or invalid profile → `PROFILE_MISSING` / `PROFILE_INVALID`; operations are refused.
-- Protected scenes are never saved, overwritten or deleted by the package.
-- `dirtyPolicy=discard`, Build Settings removal and test cleanup are limited to prefixes configured in the profile.
+- Every operation requires a valid `ProjectProfile.json`. Missing or invalid profile -> `PROFILE_MISSING` / `PROFILE_INVALID`; operations are refused.
+- Protected scenes are never saved, overwritten or deleted by the framework. This protection applies only to operations dispatched through the framework; external MCP tools, other editor scripts, file-system tools and manual editor edits are outside framework control. It is not OS-level enforcement.
+- Protected-scene priority overrides test prefixes and cleanup rules; overlaps between a protected scene and a test prefix do not make the profile invalid.
+- `dirtyPolicy=discard`, Build Settings removal and test cleanup are limited to prefixes configured in the profile and validated cleanup roots.
 - Build Settings append verifies that all original entries are preserved and restores the original list on mismatch.
-- The package never writes `ProjectProfile.json` or `Documentation~`.
+- The package never writes `ProjectProfile.json` or `Documentation~`. Baseline updates are the only approved package write to project configuration and require an explicit menu action with human confirmation.
+- The operation audit log is a request-level audit, not a complete project file-change history.
+
+## Diagnostics
+
+- `AI Production / Status Summary`: read-only status query, not an operation audit entry.
+- `AI Production / Self Check` and `ai.selfcheck`: read-only diagnostics. `ai.selfcheck` requires a valid profile and is audited normally; the menu entry also runs when the profile is missing or invalid and then writes only to the Unity Console.
