@@ -164,6 +164,7 @@ namespace Codewhale.AIProduction
             var p = SafeProfile();
             if (p == null) return false;
             if (path == null) return false;
+            if (IsProtectedScene(path)) return false;
             return MatchesPrefix(path, p.allowedBuildSettingsRemovePrefixes);
         }
 
