@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "projectId": "EXAMPLE_PROJECT",
+  "protectedScenes": [
+    "Assets/Scenes/Main.unity"
+  ],
+  "testScenePrefix": "Assets/Scenes/AI_Test_",
+  "testAssetRoot": "Assets/AI_Production_Test",
+  "probeScriptPath": "Assets/Scripts/AI_Test_CompileProbe.cs",
+  "cleanupFallbackScenes": [
+    "Assets/Scenes/Main.unity"
+  ],
+  "allowedDiscardPrefixes": [
+    "Assets/Scenes/AI_Test_"
+  ],
+  "allowedBuildSettingsRemovePrefixes": [
+    "Assets/Scenes/AI_Test_"
+  ],
+  "workDir": ".ai-work",
+  "logDir": ".ai-logs",
+  "requestFile": "ai_request.json",
+  "responseFile": "ai_response.json",
+  "logFile": "operations.jsonl"
+}
