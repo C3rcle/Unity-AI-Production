@@ -32,6 +32,8 @@ This framework is **agent-agnostic**. It integrates through the documented file 
 
 "Unattended" or autonomous operation is therefore an **external orchestration concern, not a feature of this package**: any loop that writes requests and triggers the menu automatically is owned and built by the integrator, outside this framework's control and audit scope. The manual trigger is the required precondition for every request.
 
+**Per-trigger semantics.** Each menu invocation processes the request file that exists at that moment — nothing more. There is no built-in request queue, no request de-duplication, no idempotent-consumption guarantee, and no concurrency guarantee across multiple agents or multiple trigger sources. Triggering the menu again for the same request file processes it again; callers (human or orchestrator) are responsible for avoiding duplicate triggers.
+
 ## How it works
 
 The AI agent (or any orchestrator) writes a JSON request file, then triggers the menu command once:
