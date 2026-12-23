@@ -15,6 +15,7 @@ All notable changes to this package are documented in this file. The format is b
 ### Fixed
 
 - Audit log writer uses a dedicated lock object instead of locking on the class type.
+- Declare `com.unity.test-framework` as a package dependency so the EditMode tests compile in projects that do not already have the Test Framework installed (previously the test assembly failed with `CS0246: NUnit not found` on import).
 
 ## [0.1.0] - 2026-12
 
