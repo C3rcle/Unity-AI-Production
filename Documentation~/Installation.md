@@ -16,6 +16,10 @@ Editor-only Unity package providing safety-first execution infrastructure for AI
 1. Copy `com.c3rcle.ai-production` into `<Project>/Packages/` (embedded) or add via a `file:` / git reference in `manifest.json`.
 
 > **Upgrading from 0.3.x and earlier (`com.codewhale.ai-production`)?** This is a **breaking rename** — the package ID, root namespace and assembly names changed to `com.c3rcle.ai-production` / `C3rcle.AIProduction`. Unity Package Manager treats it as a different package: delete the old `Packages/com.codewhale.ai-production` folder first (UPM will not migrate it), re-add the new package, then replace all `using Codewhale.AIProduction;` with `using C3rcle.AIProduction;` in your own code, and refresh. Project data paths (`ProjectSettings/AIProduction/`, `.ai-work/`, `.ai-logs/`) and the `AI Production/*` menu names are unchanged and survive the upgrade.
+>
+> **Do not keep both packages installed at the same time.** The old `com.codewhale.ai-production` and the new `com.c3rcle.ai-production` are functionally the same framework: installing both duplicates the `AI Production/*` menu and makes two assemblies write to the same data paths (`ProjectSettings/AIProduction/`, `.ai-work/`, `.ai-logs/`). Remove the old package before (or immediately after) adding the new one. To keep the old version available without running it, pin the git tag `v0.3.0` in a separate project instead.
+>
+> **There is no automatic migration or legacy detection.** Self Check does not detect the legacy package ID (`com.codewhale.ai-production`), duplicate installations, or legacy namespace references (`Codewhale.AIProduction`). Inspect your `Packages/` folder and your own `using` statements manually; references to update: `com.codewhale.ai-production` → `com.c3rcle.ai-production`, `Codewhale.AIProduction` → `C3rcle.AIProduction`.
 2. Create `<Project>/ProjectSettings/AIProduction/ProjectProfile.json` (see `Documentation~/Configuration.md`).
 3. Trigger `Assets/Refresh` in Unity.
 

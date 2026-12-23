@@ -26,11 +26,13 @@ This package is a **safety execution layer inside an AI agent toolchain**. It is
 
 This framework is **agent-agnostic**. It integrates through the documented file protocol (`ai_request.json` / `ai_response.json`) and the Unity menu trigger, so any agent, script, or human can drive it — the framework does not depend on a specific agent runtime. CodeWhale is the reference workflow the protocol and EditMode tests were developed against.
 
-## Triggering
+## Triggering — manual per-request execution model
 
-The current version is triggered by the Unity menu item `AI Production / Process Request` (or an external orchestrator that invokes that menu item). There is no file watcher, background service, or automatic request queue.
+**The framework executes one request at a time, only when the Unity menu item `AI Production / Process Request` is invoked by a human or an external orchestrator.** It is not an autonomous agent: there is no file watcher, no background service, no automatic request queue, and it does not poll for requests or run by itself.
 
-Unattended operation is therefore an external orchestration concern, not a feature of this package: the framework does not poll for requests and does not run by itself. The manual trigger is the required precondition for every request.
+"Unattended" or autonomous operation is therefore an **external orchestration concern, not a feature of this package**: any loop that writes requests and triggers the menu automatically is owned and built by the integrator, outside this framework's control and audit scope. The manual trigger is the required precondition for every request.
+
+**Per-trigger semantics.** Each menu invocation processes the request file that exists at that moment — nothing more. There is no built-in request queue, no request de-duplication, no idempotent-consumption guarantee, and no concurrency guarantee across multiple agents or multiple trigger sources. Triggering the menu again for the same request file processes it again; callers (human or orchestrator) are responsible for avoiding duplicate triggers.
 
 ## How it works
 
@@ -117,6 +119,18 @@ PolicyRegistry.RegisterAdapter(() => new MyAdapter(), "my-editor-tool");
 - Unity 2022.3 or newer (Built-in, URP and HDRP all work; the framework is pipeline-agnostic).
 - Wire-format field names, operation names, response shape and log fields are a stable compatibility contract (schemaVersion 1). New fields are additive and optional.
 - The operation audit log is not a complete project file-change history and does not cover external tools or manual editor changes.
+
+## Known limitations
+
+Disclosed limitations of the current version (0.4.x). Do not assume any of these are solved until documented otherwise.
+
+- **Real Editor verification is incomplete.** Domain-reload reconciliation has EditMode coverage through a simulated reload seam, but has not been verified through a live Unity Editor reload. The additive-scene `dirtyPolicy=discard` flow has not been verified end-to-end in a live Editor session, and the current EditMode suite does not establish full integration coverage for this flow — only its policy predicates (discard-prefix matching, profile parsing, response codes) are unit-tested. Exercise both flows in your project before relying on them.
+- **No automatic migration or legacy detection.** Self Check does not automatically detect the legacy package ID (`com.codewhale.ai-production`), duplicate package installations, or legacy namespace references (`Codewhale.AIProduction`). There is no auto-migration, self-migration, or automatic cleanup feature. Users must inspect their own package installation and update their own code references manually: package ID `com.codewhale.ai-production` → `com.c3rcle.ai-production`, namespace `Codewhale.AIProduction` → `C3rcle.AIProduction`.
+- **Test coverage scope.** The EditMode suite (105 tests as of 0.4.0) runs inside the Unity Editor. It simulates domain reload via a test seam and therefore does not by itself prove real editor restart, real additive-scene loading, or player/runtime behavior. There are no PlayMode tests.
+- **Protected Asset Baseline proves content difference only.** Baseline hashes can tell that a protected file changed, not who changed it. Drift is reported only — it is never auto-restored, blocked, or enforced at the file-system level.
+- **Custom adapter lifecycle.** Registered adapters live only for the current editor domain. After a domain reload the framework fails closed (`ADAPTER_UNAVAILABLE`) until the host re-registers; a full Editor restart clears the registration marker entirely. Exactly one adapter per domain, registered from C# host code only — request JSON, assets, MCP parameters and menu input cannot register or switch adapters.
+- **Audit boundary.** The operation audit covers only requests dispatched through the framework. External MCP tools, other editor scripts, file-system tools, version control and manual editor edits are invisible to it. It is a request-level operation log, not a complete project file-change history, and cannot prove who changed a file.
+- **Protection is framework-internal.** Protected-scene and protected-path rules are enforced only inside framework execution paths. Nothing stops external tools, other scripts or humans from modifying those assets outside the framework.
 
 ## Documentation
 
