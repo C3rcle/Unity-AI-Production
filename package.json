@@ -1,7 +1,7 @@
 {
   "name": "com.codewhale.ai-production",
   "version": "0.3.0",
-  "displayName": "Codewhale AI Production Framework",
+  "displayName": "Unity AI Production Framework",
   "description": "Editor-only safety infrastructure and reusable scene production toolkit for AI-driven Unity scene workflows. Driven by a per-project ProjectProfile.",
   "unity": "2022.3",
   "license": "MIT",

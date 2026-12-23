@@ -1,4 +1,4 @@
-# Codewhale AI Production Framework
+# Unity AI Production Framework
 
 Editor-only Unity package providing safety-first execution infrastructure for AI scene production.
 

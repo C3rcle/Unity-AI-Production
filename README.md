@@ -1,4 +1,4 @@
-# Codewhale AI Production Framework
+# Unity AI Production Framework
 
 Editor-only Unity package providing safety-first execution infrastructure for AI-driven scene production.
 
@@ -93,9 +93,12 @@ Documentation~/     installation, configuration, protocol and development docs
 
 Project-specific rules (protected scenes, test prefixes, work/log locations) flow exclusively through the `IProjectAdapter` seam and its `ProjectProfile.json` — the framework itself contains no project identifiers and never writes the profile.
 
-## Trusted host adapter registration
+## Policy sources: default JSON adapter and trusted host adapter
 
-By default the policy adapter is the project-owned `ProjectSettings/AIProduction/ProjectProfile.json` loaded by `JsonProjectProfileAdapter`. Trusted compiled host code can register another `IProjectAdapter`:
+Policy rules come from exactly one of two entry points, both validated fail-closed through `PolicyGate`:
+
+1. **Default — project JSON adapter.** The project-owned `ProjectSettings/AIProduction/ProjectProfile.json`, loaded by `JsonProjectProfileAdapter`. This is what every install uses out of the box.
+2. **Trusted host custom adapter.** Trusted compiled host code can register another `IProjectAdapter` in place of the default:
 
 ```csharp
 PolicyRegistry.RegisterAdapter(() => new MyAdapter(), "my-editor-tool");
